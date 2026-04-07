@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "rosclaw-inspire-rh56": {
+      "command": "python",
+      "args": ["${workspaceFolder}/src/inspire_rh56_mcp_server.py"],
+      "transportType": "stdio",
+      "description": "Inspire RH56 Dexterous Hand via CAN 2.0B",
+      "sdk_version": "V1.09",
+      "sdk_source": "http://www.inspire-robots.com/",
+      "autoStart": false,
+      "env": {
+        "CAN_INTERFACE": "can0",
+        "CAN_BITRATE": "1000000"
+      }
+    }
+  }
+}

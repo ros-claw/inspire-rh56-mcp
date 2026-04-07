@@ -1,0 +1,73 @@
+[project]
+name = "rosclaw-inspire-rh56-mcp"
+version = "0.1.0"
+description = "ROSClaw MCP Server for Inspire Robots RH56 Dexterous Hand (CAN 2.0B)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "ROSClaw Team", email = "ros-claw@example.com"},
+]
+keywords = ["mcp", "robotics", "rosclaw", "inspire", "rh56", "dexterous-hand", "can-bus"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Hardware :: Hardware Drivers",
+]
+
+dependencies = [
+    "mcp>=1.0.0",
+    "python-can>=4.3.0",
+    "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ros-claw/rosclaw-inspire-rh56-mcp"
+Documentation = "https://github.com/ros-claw/rosclaw-inspire-rh56-mcp/blob/main/README.md"
+Repository = "https://github.com/ros-claw/rosclaw-inspire-rh56-mcp"
+Issues = "https://github.com/ros-claw/rosclaw-inspire-rh56-mcp/issues"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+select = ["E", "F", "W", "I", "N", "D", "UP", "B", "C4", "SIM"]
+ignore = ["D100", "D104"]
+
+[tool.ruff.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --tb=short"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "hardware: marks tests that require real hardware",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
