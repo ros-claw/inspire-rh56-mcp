@@ -1,6 +1,8 @@
 # rosclaw-inspire-rh56-mcp
 
-ROSClaw MCP Server for **Inspire Robots RH56 Series Dexterous Hand** (仿人五指灵巧手) using CAN 2.0B protocol.
+🌐 **English** | [中文](./README.zh.md)
+
+ROSClaw MCP Server for **Inspire Robots RH56 Series Dexterous Hand** using CAN 2.0B protocol.
 
 Part of the [ROSClaw](https://github.com/ros-claw) Embodied Intelligence Operating System.
 
