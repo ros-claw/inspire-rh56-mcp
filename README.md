@@ -327,29 +327,29 @@ Responses use command ID + 0x80:
 
 ### Official Documentation
 
-1. **因时机器人仿人五指灵巧手--RH56用户手册V1.09cn_.pdf**
+1. **[因时机器人仿人五指灵巧手--RH56用户手册V1.09cn_.pdf](./docs/因时机器人仿人五指灵巧手--RH56用户手册V1.09cn_.pdf)**
    - Complete user manual
    - Mechanical specifications
    - Installation guide
 
-2. **因时机器人仿人五指灵巧手--CAN增补协议V0.0.2cn.pdf**
+2. **[因时机器人仿人五指灵巧手--CAN增补协议V0.0.2cn.pdf](./docs/因时机器人仿人五指灵巧手--CAN增补协议V0.0.2cn.pdf)**
    - CAN protocol specification
    - Message formats
    - Command reference
 
-3. **因时机器人仿人五指灵巧手使用说明V0.0.2cn.pdf**
+3. **[因时机器人仿人五指灵巧手使用说明V0.0.2cn.pdf](./docs/因时机器人仿人五指灵巧手使用说明V0.0.2cn.pdf)**
    - Operating instructions
    - Safety guidelines
    - Maintenance procedures
 
-4. **因时机器人仿人五指灵巧手--上位机操作说明V0.0.1cn.pdf**
+4. **[因时机器人仿人五指灵巧手--上位机操作说明V0.0.1cn.pdf](./docs/因时机器人仿人五指灵巧手--上位机操作说明V0.0.1cn.pdf)**
    - Host software operation
    - Configuration tools
 
-5. **因时机器人仿人五指灵巧手--双自由度手腕用户手册V0.0.2cn.pdf**
+5. **[因时机器人仿人五指灵巧手--双自由度手腕用户手册V0.0.2cn.pdf](./docs/因时机器人仿人五指灵巧手--双自由度手腕用户手册V0.0.2cn.pdf)**
    - Wrist module documentation (for RH56DFX-2R)
 
-6. **因时机器人灵巧手--触觉手用户手册V1.0.0cn.pdf**
+6. **[因时机器人灵巧手--触觉手用户手册V1.0.0cn.pdf](./docs/因时机器人灵巧手--触觉手用户手册V1.0.0cn.pdf)**
    - Tactile sensor version (RH56BFX)
 
 ### External Links
