@@ -51,6 +51,7 @@ from __future__ import annotations
 import json
 import sys
 import os
+import time
 from typing import Optional, List, Dict, Any
 from enum import IntEnum
 from dataclasses import dataclass
@@ -64,6 +65,17 @@ from inspire_rh56_bridge import (
     POS_MIN, POS_MAX, FORCE_MIN, FORCE_MAX, CURRENT_MIN, CURRENT_MAX,
     TEMP_MAX_SAFE, TEMP_CRITICAL, BAUDRATE,
 )
+
+try:
+    from inspire_rh56_modbus import (
+        RH56ModbusBridge,
+        DOF_NAMES as MODBUS_DOF_NAMES,
+    )
+
+    _HAS_MODBUS = True
+except Exception:  # pragma: no cover
+    _HAS_MODBUS = False
+    MODBUS_DOF_NAMES = []
 
 # SDK Metadata
 SDK_METADATA = {
@@ -88,6 +100,7 @@ SDK_METADATA = {
 
 mcp = FastMCP("rosclaw-inspire-rh56")
 _bridge: Optional[RH56CANBridge] = None
+_modbus_bridge: Optional[RH56ModbusBridge] = None
 
 
 def _get_bridge() -> RH56CANBridge:
@@ -95,6 +108,13 @@ def _get_bridge() -> RH56CANBridge:
     if _bridge is None:
         _bridge = RH56CANBridge()
     return _bridge
+
+
+def _get_modbus_bridge() -> RH56ModbusBridge:
+    global _modbus_bridge
+    if _modbus_bridge is None:
+        _modbus_bridge = RH56ModbusBridge()
+    return _modbus_bridge
 
 
 # --- Connection ---
@@ -725,6 +745,178 @@ def get_safety_limits_resource() -> str:
         "joints_per_finger": {"Thumb": 3, "Index": 2, "Middle": 2, "Ring": 2, "Little": 2},
         "total_joints": JOINT_COUNT,
     }, indent=2, ensure_ascii=False)
+
+
+# --- Modbus RTU / RS485 tools ---
+
+@mcp.tool()
+def connect_hand_modbus(
+    port: str = "/dev/ttyUSB0",
+    device_id: int = 2,
+    baudrate: int = 115200,
+    timeout_s: float = 0.2,
+) -> str:
+    """Connect to RH56 dexterous hand via RS485 / Modbus RTU.
+
+    Args:
+        port: Serial port (default: /dev/ttyUSB0)
+        device_id: Modbus slave id (default: 2)
+        baudrate: Serial baudrate (default: 115200)
+        timeout_s: Read timeout in seconds (default: 0.2)
+
+    Returns:
+        Connection status message
+    """
+    if not _HAS_MODBUS:
+        return "Modbus support not available. Install pyserial and ensure inspire_rh56_modbus.py is present."
+    b = _get_modbus_bridge()
+    if b.is_connected():
+        return f"Already connected to Modbus hand on {port}. Call disconnect_hand_modbus first."
+    try:
+        b.connect(port=port, device_id=device_id, baudrate=baudrate, timeout_s=timeout_s)
+        return f"Connected to RH56 hand on {port} (Modbus slave id: {device_id}, baudrate: {baudrate})."
+    except Exception as e:
+        return f"Modbus connection failed: {e}"
+
+
+@mcp.tool()
+def disconnect_hand_modbus() -> str:
+    """Disconnect from the Modbus hand and release the serial port."""
+    b = _get_modbus_bridge()
+    if not b.is_connected():
+        return "Modbus hand not connected."
+    b.disconnect()
+    return "Disconnected from Modbus hand."
+
+
+@mcp.tool()
+def get_force_actual_modbus() -> str:
+    """Read signed FORCE_ACT for all 6 DOFs over Modbus.
+
+    FORCE_ACT is the primary static contact signal for the RH56 v2.1
+    force-closed-loop pipeline. Values are in grams-force.
+    """
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        forces = b.get_force_actual()
+        return json.dumps({"force_actual_g": forces, "unit": "grams-force"}, indent=2, ensure_ascii=False)
+    except Exception as e:
+        return f"Failed to read FORCE_ACT: {e}"
+
+
+@mcp.tool()
+def get_status_modbus() -> str:
+    """Read STATUS register for all 6 DOFs over Modbus."""
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        status = b.get_status()
+        return json.dumps({"status": status}, indent=2, ensure_ascii=False)
+    except Exception as e:
+        return f"Failed to read STATUS: {e}"
+
+
+@mcp.tool()
+def get_error_modbus() -> str:
+    """Read ERROR register for all 6 DOFs over Modbus."""
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        error = b.get_error()
+        return json.dumps({"error": error}, indent=2, ensure_ascii=False)
+    except Exception as e:
+        return f"Failed to read ERROR: {e}"
+
+
+@mcp.tool()
+def get_temperature_modbus() -> str:
+    """Read motor temperature for all 6 DOFs over Modbus."""
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        temps = b.get_temperature()
+        return json.dumps({"temperature_c": temps}, indent=2, ensure_ascii=False)
+    except Exception as e:
+        return f"Failed to read TEMP: {e}"
+
+
+@mcp.tool()
+def get_full_state_modbus() -> str:
+    """Read angle, force, current, status, error, and temperature over Modbus."""
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        state = b.get_full_state()
+        return json.dumps(state, indent=2, ensure_ascii=False)
+    except Exception as e:
+        return f"Failed to read full state: {e}"
+
+
+@mcp.tool()
+def set_hand_angles_modbus(
+    little: int = 0,
+    ring: int = 0,
+    middle: int = 0,
+    index: int = 0,
+    thumb: int = 0,
+    thumb_rot: int = 0,
+    speed: int = 200,
+    force: int = 300,
+) -> str:
+    """Set target angles for all 6 DOFs over Modbus.
+
+    Args:
+        little, ring, middle, index, thumb, thumb_rot: Target angles (0-2000,
+            where 0 = closed/bent and 2000 = open/extended)
+        speed: Movement speed (0-1000)
+        force: Force threshold (0-1000)
+
+    Returns:
+        Command status
+    """
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        angles = {
+            "little": little,
+            "ring": ring,
+            "middle": middle,
+            "index": index,
+            "thumb": thumb,
+            "thumb_rot": thumb_rot,
+        }
+        b.set_speeds({name: speed for name in MODBUS_DOF_NAMES})
+        time.sleep(0.02)
+        b.set_forces({name: force for name in MODBUS_DOF_NAMES})
+        time.sleep(0.02)
+        b.set_angles(angles)
+        return f"Set Modbus hand angles: {angles} (speed={speed}, force={force})"
+    except Exception as e:
+        return f"Failed to set angles: {e}"
+
+
+@mcp.tool()
+def clear_error_modbus() -> str:
+    """Clear errors on the Modbus hand."""
+    b = _get_modbus_bridge()
+    try:
+        b.require_connected()
+        b.clear_error()
+        return "Modbus hand errors cleared."
+    except Exception as e:
+        return f"Failed to clear errors: {e}"
+
+
+@mcp.tool()
+def get_hand_serial_health_modbus() -> str:
+    """Return Modbus/RS485 serial health (connection, port, last error).
+
+    Useful after an EIO fault to check whether the FTDI/USB-serial adapter has
+    recovered without re-opening the connection.
+    """
+    b = _get_modbus_bridge()
+    return json.dumps(b.health, indent=2, ensure_ascii=False)
 
 
 # --- Main ---
